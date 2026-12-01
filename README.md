@@ -33,9 +33,9 @@ Bu projenin temel amacı, öğrencilerin günlük yemekhane menüsünü önceden
 - `/assets` (veya `/design`) — Figma tasarım çıktıları, ikonlar ve görsel varlıklar
 - `/src` — Arayüz ve prototip kod dosyaları
 
-- 👥 Ekip — Grup 5 (Gece Kuşları) & Sprint 3 Rolleri
-Product Owner: Ahmet Oğuz Çavdar
-Scrum Master: İsmail Demirağ
-Geliştirici: Lara Demiralp
-Geliştirici: Nisa Çetin 
-Geliştirici: Tuğba Turan
+- ## 👥 Ekip — Grup 5 (Gece Kuşları) & Sprint 3 Rolleri
+**Product Owner:** Ahmet Oğuz Çavdar
+**Scrum Master:** İsmail Demirağ
+**Geliştirici:** Lara Demiralp
+**Geliştirici:** Nisa Çetin 
+**Geliştirici:** Tuğba Turan
