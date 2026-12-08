@@ -1,22 +1,18 @@
-import { CATEGORIES, COMPLEMENTARY_PRODUCTS, MAX_PORTIONS, ROTATION, getMenu } from "./src/menu-data.js";
+import { SETTINGS_KEY, DEMO_USERS, DEFAULT_SETTINGS, writeLocal, settings, currentUser, hasRole, withLock, STATUSES } from "./store.js";
+import { ROTATION, CATEGORIES, COMPLEMENTARY_PRODUCTS, MAX_PORTIONS, getMenu } from "./src/menu-data.js";
 
 const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
 const RES_KEY = "kys_reservations";
-const USER_ID = "local-student";
-const SERVICE_SLOTS = [
-  { id: "11:00", end: "12:00", capacity: 150 },
-  { id: "12:00", end: "13:00", capacity: 250 },
-  { id: "13:00", end: "14:00", capacity: 150 },
-  { id: "14:00", end: "15:00", capacity: 150 },
-  { id: "15:00", end: "16:00", capacity: 150 },
-  { id: "16:00", end: "17:00", capacity: 150 }
-];
+const SERVICE_SLOTS = Object.keys(DEFAULT_SETTINGS.slots).map(id => ({
+  id, end: `${Number(id.slice(0, 2)) + 1}:00`
+}));
 const DELIVERY = {
   ye: { label: "Yemekhanede Ye", icon: "🍽️", description: "Yemeğini yemekhanede tüket." },
   goturu: { label: "Al Götür", icon: "🥡", description: "Yemeğini paket olarak teslim al." }
 };
 const findSlot = id => SERVICE_SLOTS.find(slot => slot.id === id);
+const configuredSlots = () => SERVICE_SLOTS.map(slot => ({ ...slot, capacity: settings().slots[slot.id] }));
 const slotLabel = id => {
   const slot = findSlot(id);
   return slot ? `${slot.id} – ${slot.end}` : id;
@@ -32,9 +28,10 @@ function istanbulClock(now = new Date()) {
 }
 
 function bookingDateAllowed(date, current = istanbulClock().date) {
-  const tomorrow = parseKey(current);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return date === current || date === dateKey(tomorrow);
+  const config = settings();
+  const day = parseKey(date).getDay();
+  const offset = (Date.parse(date) - Date.parse(current)) / 864e5;
+  return config.days.includes(day) && offset >= config.firstDay && offset <= config.lastDay;
 }
 
 function timePassed(date, time) {
@@ -42,18 +39,22 @@ function timePassed(date, time) {
   return date < now.date || (date === now.date && time <= now.time);
 }
 
-const DATE_NOTICE = "Yalnızca bugün ve yarın için rezervasyon yapabilirsiniz.";
-const DUPLICATE_NOTICE = "Bu tarih için zaten bir rezervasyonunuz bulunmaktadır.";
+const DATE_NOTICE = "Bu tarih rezervasyona açık değil.";
+const DUPLICATE_NOTICE = "Bu tarih için günlük rezervasyon sınırına ulaştın.";
 const slotEnded = (date, id) => timePassed(date, findSlot(id)?.end || id);
 const formatDate = date => parseKey(date).toLocaleDateString("tr-TR", { dateStyle: "full" });
-const activeFor = (date, records) => records.filter(r => r.date === date && r.status === "active");
-const ownReservation = (date, records) => records.find(r => r.date === date && r.userId === USER_ID);
-const slotRemaining = (date, slot, records) => Math.max(0, slot.capacity - activeFor(date, records).filter(r => r.slot === slot.id).length);
+const capacityRecords = (date, records) => records.filter(r =>
+  r.date === date && ["active", "delivered", "noShow"].includes(r.status));
+const studentLimitReached = (date, records) => records.filter(r =>
+  r.date === date && r.userId === currentUser().id).length >= settings().studentLimit;
+const dailyRemaining = (date, records) => Math.max(0, settings().dailyCapacity - capacityRecords(date, records).length);
+const slotRemaining = (date, slot, records) => Math.max(0,
+  slot.capacity - capacityRecords(date, records).filter(r => r.slot === slot.id).length);
 
 function getPortions(date, dishId, records) {
   const key = dateKey(date);
-  const reserved = activeFor(key, records).filter(r => r.items.some(item => item.id === dishId)).length;
-  return Math.max(0, MAX_PORTIONS - reserved);
+  const reserved = capacityRecords(key, records).filter(r => r.items.some(item => item.id === dishId)).length;
+  return Math.min(dailyRemaining(key, records), Math.max(0, MAX_PORTIONS - reserved));
 }
 
 function loadRes() {
@@ -61,17 +62,17 @@ function loadRes() {
   try { raw = JSON.parse(localStorage.getItem(RES_KEY)); } catch { return []; }
   if (!Array.isArray(raw)) return [];
   const entries = raw.filter(r => r && typeof r.id === "string" && typeof r.date === "string" && Array.isArray(r.items));
-  const occupied = new Set(entries.filter(r => r.version === 2 && r.userId === USER_ID && r.status === "active")
+  const occupied = new Set(entries.filter(r => r.version >= 2 && r.userId === DEMO_USERS[0].id && r.status === "active")
     .map(r => r.date));
   return entries.map(r => {
-    if (r.version === 2) {
+    if (r.version >= 2) {
       const items = r.items.map(item => COMPLEMENTARY_PRODUCTS.includes(item.id) && item.category !== "extras"
         ? { ...item, category: "extras" }
         : item);
-      return { ...r, items };
+      return { ...r, items, status: r.status === "completed" ? "active" : r.status };
     }
     const mapped = r.slot?.replace(/:..$/, ":00");
-    const menu = getMenu(parseKey(r.date));
+    const menu = getMenu(parseKey(r.date), true);
     const slot = findSlot(mapped);
     const dishes = menu?.flatMap(category => category.dishes) || [];
     const items = r.items.map(name => {
@@ -81,16 +82,15 @@ function loadRes() {
     let status = r.status;
     let migratedSlot = r.slot;
     if (status === "active") {
-      if (timePassed(r.date, r.slot)) status = "completed";
-      else if (!slot || !menu || slotEnded(r.date, mapped) || occupied.has(r.date)) status = "legacy";
+      if (!slot || !menu || occupied.has(r.date)) status = "legacy";
       else {
         occupied.add(r.date);
         migratedSlot = mapped;
       }
     }
-    return { version: 2, id: r.id, userId: r.userId || USER_ID, date: r.date, items,
+    return { version: 2, id: r.id, userId: r.userId || DEMO_USERS[0].id, date: r.date, items,
       slot: migratedSlot, legacyTime: migratedSlot === r.slot && status !== "active",
-      type: r.type, status, created: r.created };
+      type: r.type, status: status === "completed" ? "active" : status, created: r.created, cancelledAt: r.cancelledAt, deliveredAt: r.deliveredAt };
   });
 }
 
@@ -107,11 +107,11 @@ function escapedText(value) {
 }
 
 function saveRes(records) {
-  localStorage.setItem(RES_KEY, JSON.stringify(records));
+  writeLocal(RES_KEY, records);
 }
 
 function updateRecords(task) {
-  return navigator.locks ? navigator.locks.request(RES_KEY, () => task(loadRes())) : Promise.resolve().then(() => task(loadRes()));
+  return withLock(RES_KEY, () => task(loadRes()));
 }
 
 const dlg = document.createElement("dialog");
@@ -121,15 +121,16 @@ document.body.appendChild(dlg);
 
 function openReserve(date, { editing, onClose }) {
   const key = dateKey(date);
-  const menu = getMenu(date);
+  const userId = currentUser().id;
+  const menu = getMenu(date, Boolean(editing));
   const openingError = creationError(loadRes());
   if (openingError) return openingError;
 
   function creationError(records) {
-    if (!menu) return "Hafta sonu rezervasyon yapılamaz.";
-    if (editing) return "";
-    if (!bookingDateAllowed(key)) return DATE_NOTICE;
-    return ownReservation(key, records) ? DUPLICATE_NOTICE : "";
+    if (!hasRole("student") || currentUser().id !== userId) return "Öğrenci hesabı değişti.";
+    if (editing) return menu ? "" : DATE_NOTICE;
+    if (!menu || !bookingDateAllowed(key)) return DATE_NOTICE;
+    return studentLimitReached(key, records) ? DUPLICATE_NOTICE : "";
   }
   const dishes = menu.flatMap(category => category.dishes);
   const selected = new Map();
@@ -144,11 +145,12 @@ function openReserve(date, { editing, onClose }) {
   function validate(records) {
     const error = creationError(records);
     if (error) return error;
-    if (editing && !activeFor(key, records).some(r => r.id === editing.id && r.userId === USER_ID)) return "Bu rezervasyon artık düzenlenemiyor.";
+    if (editing && !records.some(r => r.id === editing.id && canEditReservation(r, userId))) return "Bu rezervasyon artık düzenlenemiyor.";
     if (!selected.size) return "En az bir yemek seç.";
     const inventory = records.filter(r => r.id !== editing?.id);
-    if ([...selected.values()].some(dish => getPortions(date, dish.id, inventory) === 0)) return "Seçtiğin yemeklerden biri tükendi.";
-    const slot = findSlot(slotId);
+    if (!dailyRemaining(key, inventory)) return "Günlük porsiyon kapasitesi doldu.";
+    if ([...selected.values()].some(dish => !getPortions(date, dish.id, inventory))) return "Seçtiğin yemeklerden biri tükendi.";
+    const slot = configuredSlots().find(option => option.id === slotId);
     if (!slot) return "Bir saat aralığı seç.";
     if (slotEnded(key, slot.id) || slotRemaining(key, slot, inventory) === 0) return "Seçtiğin saat aralığı artık uygun değil.";
     if (!Object.hasOwn(DELIVERY, type)) return "Teslim şeklini seç.";
@@ -169,12 +171,12 @@ function openReserve(date, { editing, onClose }) {
             <span aria-hidden="true">${dish.icon}</span> <strong>${dish.name}</strong><small>${left ? left + " porsiyon kaldı" : "Tükendi"}</small></button>`;
         }).join("")}</div></fieldset>`).join("")}</section>
       <section><h3>Saat aralığı <small>Zorunlu</small></h3><div class="choice-grid">
-        ${SERVICE_SLOTS.map(slot => {
+        ${configuredSlots().map(slot => {
           const left = slotRemaining(key, slot, inventory);
           const ended = slotEnded(key, slot.id);
           return `<button class="choice slot" data-slot="${slot.id}" aria-pressed="${slotId === slot.id}" ${ended || !left ? "disabled" : ""}>
             <strong>${slotLabel(slot.id)}</strong><small>${ended ? "Saat aralığı sona erdi" : left ? left + "/" + slot.capacity + " kişilik yer kaldı" : "Kontenjan dolu"}</small>
-            <progress aria-label="Doluluk" value="${slot.capacity - left}" max="${slot.capacity}"></progress></button>`;
+            <progress aria-label="Doluluk" value="${slot.capacity - left}" max="${slot.capacity || 1}"></progress></button>`;
         }).join("")}</div></section>
       <section><h3>Teslim şekli <small>Zorunlu</small></h3><div class="choice-grid">
         ${Object.entries(DELIVERY).map(([id, opt]) => `<button class="choice" data-type="${id}" aria-pressed="${type === id}">
@@ -223,7 +225,7 @@ function openReserve(date, { editing, onClose }) {
           const error = validate(current);
           if (error) return { error };
           const record = {
-            version: 2, id: editing?.id || crypto.randomUUID(), userId: USER_ID,
+            version: 3, id: editing?.id || crypto.randomUUID(), userId,
             date: key, items: [...selected.values()].map(({ id, name, category }) => ({ id, name, category })),
             slot: slotId, type, status: "active", created: editing?.created || Date.now()
           };
@@ -249,58 +251,80 @@ function openReserve(date, { editing, onClose }) {
 
   paint();
   dlg.oncancel = event => { if (busy) event.preventDefault(); };
-  dlg.addEventListener("close", onClose, { once: true });
+  const refresh = event => {
+    const changed = event.key ?? event.detail;
+    if (!busy && [RES_KEY, SETTINGS_KEY].includes(changed) && dlg.querySelector("#confirm-booking")) {
+      const scroll = dlg.scrollTop;
+      paint();
+      dlg.scrollTop = scroll;
+    }
+  };
+  window.addEventListener("storage", refresh);
+  window.addEventListener("kys-change", refresh);
+  dlg.addEventListener("close", () => {
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener("kys-change", refresh);
+    onClose();
+  }, { once: true });
   dlg.showModal();
   dlg.scrollTop = 0;
 }
 
-function resStatus(r) {
-  if (r.status === "cancelled") return ["İptal edildi", "out"];
-  if (r.status === "legacy") return ["Eski kayıt", ""];
-  if (r.status === "completed" || slotEnded(r.date, r.slot)) return ["Tamamlandı", "ok"];
-  return ["Aktif", "act"];
-}
+const resStatus = r => STATUSES[r.status] || STATUSES.legacy;
+const reservationSlot = r => r.legacyTime ? r.slot : slotLabel(r.slot);
+const pickupEnded = r => r.legacyTime ? timePassed(r.date, r.slot) : slotEnded(r.date, r.slot);
+const canEditReservation = (r, userId) => r.userId === userId && r.status === "active" && !pickupEnded(r);
+const newestReservations = (a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0)
+  || String(b.slot).localeCompare(String(a.slot));
+let profileMessage = "";
+const clearProfileMessage = () => { profileMessage = ""; };
 
 function renderProfile(view, render) {
-  const list = loadRes().filter(r => r.userId === USER_ID).sort((a, b) => (b.date + b.slot).localeCompare(a.date + a.slot));
+  const userId = currentUser().id;
+  const list = loadRes().filter(r => r.userId === userId).sort(newestReservations);
+  const card = r => {
+    const [label, cls] = resStatus(r);
+    const index = list.indexOf(r);
+    return `<article class="card"><h3>${formatDate(r.date)} <span class="pill ${cls}">${label}</span></h3>
+      <p class="sub">${escapedText(reservationSlot(r))} · ${DELIVERY[r.type]?.label || "Belirtilmedi"}</p>
+      <p class="sub reservation-code">Rezervasyon no ${escapedText(r.id)}</p>
+      <ul class="plain">${r.items.map(item => `<li>${escapedText(item.name)}</li>`).join("")}</ul>
+      ${canEditReservation(r, userId) ? `<div class="actions"><button class="btn" data-edit="${index}">Düzenle</button>
+        <button class="btn danger" data-cancel="${index}">İptal et</button></div>` : ""}
+    </article>`;
+  };
+  const active = list.filter(r => canEditReservation(r, userId));
+  const history = list.filter(r => !active.includes(r));
   view.innerHTML = `<div class="datebar"><h2>Rezervasyonlarım</h2></div>
-    ${list.length ? `<div class="grid">${list.map((r, index) => {
-      const [label, cls] = resStatus(r);
-      return `<article class="card"><h3>${formatDate(r.date)} <span class="pill ${cls}">${label}</span></h3>
-        <p class="sub">${escapedText(r.legacyTime ? r.slot : slotLabel(r.slot))} · ${DELIVERY[r.type]?.label || "Belirtilmedi"}</p>
-        <p class="sub reservation-code">Kod: ${escapedText(r.id)}</p>
-        <ul class="plain">${r.items.map(item => `<li>${escapedText(item.name)}</li>`).join("")}</ul>
-        ${cls === "act" ? `<div class="actions"><button class="btn" data-edit="${index}">Düzenle</button>
-          <button class="btn danger" data-cancel="${index}">İptal et</button></div>` : ""}
-      </article>`;
-    }).join("")}</div>` : '<p class="closed">Henüz rezervasyonun yok.</p>'}
-    <p id="profile-status" class="sub" role="status"></p>`;
+    <p id="profile-status" class="sub" role="status">${profileMessage}</p>
+    ${active.length ? `<div class="grid">${active.map(card).join("")}</div>` : '<p class="closed">Aktif rezervasyonun yok.</p>'}
+    <div class="datebar"><h2>Geçmiş Siparişlerim</h2></div>
+    ${history.length ? `<div class="grid">${history.map(card).join("")}</div>` : '<p class="closed">Geçmiş siparişin yok.</p>'}`;
 
   view.querySelectorAll("[data-edit]").forEach(button => button.onclick = () => {
     const record = list[button.dataset.edit];
-    openReserve(parseKey(record.date), { editing: record, onClose: render });
+    const error = openReserve(parseKey(record.date), { editing: record, onClose: render });
+    if (error) view.querySelector("#profile-status").textContent = error;
   });
   view.querySelectorAll("[data-cancel]").forEach(button => button.onclick = async () => {
     if (!confirm("Rezervasyonu iptal etmek istediğine emin misin?")) return;
     button.disabled = true;
     try {
-      await updateRecords(records => {
-        const record = records.find(r => r.id === list[button.dataset.cancel].id && r.userId === USER_ID);
-        if (record?.status === "active" && !slotEnded(record.date, record.slot)) {
-          record.status = "cancelled";
-          saveRes(records);
+      profileMessage = await updateRecords(records => {
+        const record = records.find(r => r.id === list[button.dataset.cancel].id);
+        if (!hasRole("student") || currentUser().id !== userId || !record || !canEditReservation(record, userId)) {
+          return "Bu rezervasyon artık iptal edilemiyor.";
         }
+        record.status = "cancelled";
+        record.cancelledAt = Date.now();
+        saveRes(records);
+        return "Rezervasyon iptal edildi.";
       });
-      render();
     } catch {
-      button.disabled = false;
-      view.querySelector("#profile-status").textContent = "Rezervasyon iptal edilemedi. Tekrar dene.";
+      profileMessage = "Rezervasyon iptal edilemedi. Tekrar dene.";
     }
+    render();
   });
 }
 
-export {
-  DATE_NOTICE, DUPLICATE_NOTICE, SERVICE_SLOTS, bookingDateAllowed, dateKey,
-  formatDate, getPortions, istanbulClock, loadRes, openReserve, ownReservation,
-  parseKey, renderProfile, slotEnded, slotRemaining
-};
+export { DATE_NOTICE, DELIVERY, DUPLICATE_NOTICE, RES_KEY, SERVICE_SLOTS, bookingDateAllowed, clearProfileMessage, configuredSlots, dailyRemaining, dateKey, dlg, escapedText, formatDate, getPortions, istanbulClock, loadRes, newestReservations, openReserve, parseKey, pickupEnded, renderProfile, resStatus, reservationSlot, saveRes, slotEnded, slotLabel, slotRemaining, studentLimitReached, updateRecords };
