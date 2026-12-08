@@ -17,12 +17,17 @@
         <button class="tab active" id="tabDaily">Menü</button>
         <button class="tab" id="tabMonthly">Aylık Menü</button>
         <button class="tab profile-tab" id="tabProfile" aria-label="Rezervasyonlarım" title="Rezervasyonlarım"><span aria-hidden="true">EA</span></button>
+        <button class="tab" id="tabStaff" hidden>Rezervasyon Yönetimi</button>
+        <button class="tab" id="tabAdmin" hidden>Sistem Yönetimi</button>
+        <button class="tab" id="tabReports" hidden>Raporlar</button>
+        <label class="account-picker">Demo hesap <select id="account"></select></label>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
     <button class="btn back-button" id="appBack" hidden><span aria-hidden="true">←</span> Geri</button>
+    <div id="app-status" class="sub" role="status"></div>
     <div id="view"></div>
   </main>
 

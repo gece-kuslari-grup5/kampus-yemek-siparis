@@ -198,3 +198,39 @@ dialog .toast { position: sticky; bottom: 0; left: auto; transform: none; max-wi
 .booking-dialog .category-extras .choice:not([aria-pressed="true"]) {
   background: #ffffff;
 }
+
+[hidden] { display: none !important; }
+.bar, nav { flex-wrap: wrap; }
+.bar { padding-block: 8px; }
+.account-picker { color: var(--muted); font-size: .8rem; margin-inline-start: 8px; }
+select, input:not([type="checkbox"]) {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+}
+.filters, .management-form { margin-block: 16px; }
+.filters { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.filters p { flex-basis: 100%; margin: 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.checks, .management-form fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; }
+.management-form { display: grid; gap: 12px; justify-items: start; }
+.management-form fieldset label { display: inline-block; margin: 4px 10px 4px 0; }
+.management-form input[type="number"] { width: 7em; }
+.pill.allergen { width: fit-content; margin: 4px 0 0; background: var(--brand-soft); color: var(--muted); }
+.pill.low { color: var(--low); background: #fff6eb; }
+.table-scroll { overflow-x: auto; margin-block: 12px 24px; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; background: var(--card); font-size: .88rem; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+.table-scroll table { min-width: 780px; }
+.table-scroll td { overflow-wrap: anywhere; }
+.table-scroll .btn { margin-block: 2px; }
+.table-scroll .pill { margin: 0; }
+.report-grid { margin-block: 16px; }
+.report-grid dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; }
+.report-grid dd { margin: 0; font-weight: 650; text-align: right; }
+#profile-status:empty, #app-status:empty { display: none; }
+#view > .grid + .datebar, #view > .closed + .datebar { margin-top: 24px; }
