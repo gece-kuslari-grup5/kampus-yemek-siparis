@@ -3,6 +3,78 @@ import { dateKey, parseKey, RES_KEY, configuredSlots, istanbulClock, bookingDate
 import { CATEGORIES, MAX_PORTIONS, ALLERGENS, getMenu } from "./src/menu-data.js";
 import { $, view, DAYS } from "./src/ui.js";
 import { clearStaffMessage, renderStaff, renderAdmin, renderReports } from "./management.js";
+import { ANN_KEY, refreshAdminAnnouncements, renderActiveAnnouncementsBanner } from "./announcements.js";
+import { FAV_KEY, NOTIF_KEY, closeNotificationsDialog, getFavorites, getUnreadCount, isFavorite, openNotificationsDialog, refreshNotificationsDialogIfOpen, syncFavoriteNotifications, toggleFavorite } from "./notifications.js";
+
+function updateNotifBadge(user = currentUser()) {
+  const button = $("#tabNotifications");
+  const badge = $("#notifBadge");
+  if (!button || !badge) return;
+  const isStudent = user.role === "student";
+  button.hidden = !isStudent;
+  if (!isStudent) { badge.hidden = true; badge.textContent = "0"; return; }
+  const count = getUnreadCount(user.id);
+  badge.hidden = count === 0;
+  badge.textContent = count > 99 ? "99+" : String(count);
+  const label = count ? `Favori bildirimleri (${count} okunmamış)` : "Favori bildirimleri";
+  button.setAttribute("aria-label", label);
+  button.setAttribute("title", label);
+}
+
+let notifSyncQueued = false;
+function scheduleNotifSync() {
+  if (!hasRole("student") || notifSyncQueued) return;
+  notifSyncQueued = true;
+  queueMicrotask(async () => {
+    notifSyncQueued = false;
+    if (!hasRole("student")) return;
+    try { await syncFavoriteNotifications(); }
+    finally {
+      updateNotifBadge();
+      refreshNotificationsDialogIfOpen();
+    }
+  });
+}
+
+function syncFavoriteButtons() {
+  const favs = new Set(hasRole("student") ? getFavorites(currentUser().id) : []);
+  view.querySelectorAll(".fav-btn").forEach(button => {
+    const active = favs.has(button.dataset.fav);
+    button.classList.toggle("is-fav", active);
+    button.setAttribute("aria-pressed", String(active));
+    button.textContent = active ? "★" : "☆";
+    const action = active ? "favorilerden çıkar" : "favorilere ekle";
+    button.setAttribute("aria-label", `${button.dataset.fav} ${action}`);
+    button.setAttribute("title", active ? "Favorilerden çıkar" : "Favorilere ekle");
+  });
+}
+
+function bindFavoriteButtons() {
+  view.querySelectorAll(".fav-btn").forEach(button => {
+    button.onclick = async event => {
+      event.preventDefault();
+      event.stopPropagation();
+      const target = event.currentTarget;
+      const dishId = target.dataset.fav;
+      const favDate = target.dataset.favDate || dateKey(cur);
+      target.disabled = true;
+      try {
+        await toggleFavorite(dishId, favDate);
+      } finally {
+        syncFavoriteButtons();
+        updateNotifBadge();
+        refreshNotificationsDialogIfOpen();
+        const refreshed = [...view.querySelectorAll(".fav-btn")]
+          .find(el => el.dataset.fav === dishId && el.dataset.favDate === favDate)
+          || [...view.querySelectorAll(".fav-btn")].find(el => el.dataset.fav === dishId);
+        if (refreshed) {
+          refreshed.disabled = false;
+          refreshed.focus({ preventScroll: true });
+        }
+      }
+    };
+  });
+}
 
 const MENU_FILTERS = [
   { id: "", label: "Tümü" }, ...CATEGORIES, { id: "vegan", label: "Vegan" }, { id: "drink", label: "İçecek" }
@@ -93,12 +165,17 @@ function mealCard(menu, records) {
       <div class="dish-grid">${category.dishes.map(dish => {
         const left = getPortions(cur, dish.id, records);
         const status = portionStatus(left);
+        const dishAttr = escapedText(dish.id).replaceAll('"', "&quot;");
+        const fav = isFavorite(dish.id);
         return `<article class="dish ${status.cls}">
           <div class="dish-art art-${category.position}" aria-hidden="true">
             ${left ? "" : '<span class="sold-out">Tükendi</span>'}<span>${dish.icon}</span>
           </div>
           <div class="dish-content">
-            <div class="eyebrow">${category.label}</div>
+            <div class="dish-meta">
+              <div class="eyebrow">${category.label}</div>
+              <button type="button" class="fav-btn${fav ? " is-fav" : ""}" data-fav="${dishAttr}" data-fav-date="${dateKey(cur)}" aria-pressed="${fav}" aria-label="${dishAttr} ${fav ? "favorilerden çıkar" : "favorilere ekle"}" title="${fav ? "Favorilerden çıkar" : "Favorilere ekle"}">${fav ? "★" : "☆"}</button>
+            </div>
             <h5>${dish.name}</h5>
             ${allergenTags(dish)}
             ${DESCRIPTIONS[dish.name] ? `<p class="sub">${DESCRIPTIONS[dish.name]}</p>` : ""}
@@ -165,6 +242,7 @@ function renderDaily() {
     ${m ? (filtered.length ? mealCard(filtered, records) : EMPTY_FILTER) : '<div class="closed">Bugün yemekhane kapalı.</div>'}`;
 
   bindMenuFilters();
+  bindFavoriteButtons();
   for (const [id, offset] of [["prev", -7], ["next", 7]]) {
     $("#" + id).onclick = () => {
       cur = new Date(first);
@@ -203,7 +281,11 @@ function renderMonthly() {
       <h3>${formatDate(dateKey(date))}${current ? ' <span class="today-label">Bugün</span>' : ""}</h3>
       ${menu.map(category => `<section class="month-category category-${category.id}">
         <h4>${category.label}</h4>
-        <ul class="month-dishes">${category.dishes.map(dish => `<li><span aria-hidden="true">${dish.icon}</span> ${dish.name} ${allergenTags(dish)}</li>`).join("")}</ul>
+        <ul class="month-dishes">${category.dishes.map(dish => {
+          const dishAttr = escapedText(dish.id).replaceAll('"', "&quot;");
+          const fav = isFavorite(dish.id);
+          return `<li class="month-dish-item"><span><span aria-hidden="true">${dish.icon}</span> ${dish.name} ${allergenTags(dish)}</span><button type="button" class="fav-btn fav-btn-inline${fav ? " is-fav" : ""}" data-fav="${dishAttr}" data-fav-date="${dateKey(date)}" aria-pressed="${fav}" aria-label="${dishAttr} ${fav ? "favorilerden çıkar" : "favorilere ekle"}" title="${fav ? "Favorilerden çıkar" : "Favorilere ekle"}">${fav ? "★" : "☆"}</button></li>`;
+        }).join("")}</ul>
       </section>`).join("")}
       <button class="btn month-details" data-day="${date.getDate()}">Günlük Menüyü Aç</button>
     </article>`;
@@ -217,6 +299,7 @@ function renderMonthly() {
     ${menuFilters()}
     ${days.length ? `<div class="grid month-grid">${days.join("")}</div>` : EMPTY_FILTER}`;
   bindMenuFilters();
+  bindFavoriteButtons();
   for (const [id, offset] of [["pm", -1], ["nm", 1]]) {
     $("#" + id).onclick = () => {
       monthRef = new Date(y, mo + offset, 1);
@@ -271,6 +354,11 @@ function render() {
     else tab.removeAttribute("aria-current");
   });
   pageRenderers[mode]();
+  const annHost = $("#system-announcements");
+  if (annHost) annHost.innerHTML = mode === "daily" ? renderActiveAnnouncementsBanner() : "";
+  updateNotifBadge(user);
+  if (user.role === "student") scheduleNotifSync();
+  else closeNotificationsDialog();
 }
 
 const pageTabs = { daily: "#tabDaily", monthly: "#tabMonthly", profile: "#tabProfile",
@@ -288,6 +376,13 @@ $("#tabProfile").onclick = () => navigate("profile");
 $("#tabStaff").onclick = () => navigate("staff");
 $("#tabAdmin").onclick = () => navigate("admin");
 $("#tabReports").onclick = () => navigate("reports");
+$("#tabNotifications").onclick = () => openNotificationsDialog({
+  onChange: () => {
+    syncFavoriteButtons();
+    updateNotifBadge();
+    refreshNotificationsDialogIfOpen();
+  }
+});
 $("#account").onchange = event => {
   sessionStorage.setItem(SESSION_KEY, loadUsers()[Number(event.currentTarget.value)].id);
   $("#app-status").textContent = "";
@@ -310,9 +405,32 @@ $("#appBack").onclick = () => {
   navigate(pages[0], true);
 };
 function refreshData(key) {
+  if (key === NOTIF_KEY) {
+    updateNotifBadge();
+    refreshNotificationsDialogIfOpen();
+    return;
+  }
+  if (key === FAV_KEY) {
+    syncFavoriteButtons();
+    updateNotifBadge();
+    refreshNotificationsDialogIfOpen();
+    return;
+  }
+  if (key === ANN_KEY) {
+    if (mode === "admin") {
+      refreshAdminAnnouncements();
+      return;
+    }
+    const annHost = $("#system-announcements");
+    if (annHost) annHost.innerHTML = mode === "daily" ? renderActiveAnnouncementsBanner() : "";
+    return;
+  }
   if (key !== null && ![RES_KEY, SETTINGS_KEY, USERS_KEY].includes(key)) return;
   if (mode === "admin" && key === RES_KEY) return;
-  if (dlg.open && key === USERS_KEY && !hasRole("student")) dlg.close();
+  if (key === USERS_KEY && !hasRole("student")) {
+    if (dlg.open) dlg.close();
+    closeNotificationsDialog();
+  }
   render();
 }
 window.addEventListener("kys-change", event => refreshData(event.detail));
