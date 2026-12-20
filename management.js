@@ -1,6 +1,7 @@
 import { USERS_KEY, SETTINGS_KEY, ROLES, writeLocal, loadUsers, settings, hasRole, withLock, STATUSES } from "./store.js";
 import { dateKey, parseKey, RES_KEY, SERVICE_SLOTS, DELIVERY, configuredSlots, slotLabel, istanbulClock, formatDate, loadRes, escapedText, saveRes, updateRecords, resStatus, reservationSlot, pickupEnded, newestReservations } from "./features.js";
 import { $, view, DAYS } from "./src/ui.js";
+import { renderAdminAnnouncementsSection, bindAdminAnnouncements } from "./announcements.js";
 
 const staffFilters = { date: "", slot: "", status: "", search: "" };
 let staffMessage = "";
@@ -130,7 +131,8 @@ function renderAdmin() {
       <fieldset><legend>Saat aralığı kapasiteleri</legend>
         ${configuredSlots().map(slot => numberField(slotLabel(slot.id), slot.id, slot.capacity)).join("")}</fieldset>
       <button class="btn primary">Parametreleri Kaydet</button>
-    </form>`;
+    </form>
+    ${renderAdminAnnouncementsSection()}`;
 
   $("#roles-form").onsubmit = event => {
     event.preventDefault();
@@ -159,6 +161,7 @@ function renderAdmin() {
       return "Sistem parametreleri kaydedildi.";
     });
   };
+  bindAdminAnnouncements();
 }
 
 async function saveAdmin(key, task) {

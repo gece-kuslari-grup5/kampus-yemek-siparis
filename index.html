@@ -16,6 +16,7 @@
       <nav aria-label="Ana menü">
         <button class="tab active" id="tabDaily">Menü</button>
         <button class="tab" id="tabMonthly">Aylık Menü</button>
+        <button class="tab notif-tab" id="tabNotifications" aria-label="Favori bildirimleri" title="Favori bildirimleri"><span aria-hidden="true">🔔</span><span class="notif-badge" id="notifBadge" hidden>0</span></button>
         <button class="tab profile-tab" id="tabProfile" aria-label="Rezervasyonlarım" title="Rezervasyonlarım"><span aria-hidden="true">EA</span></button>
         <button class="tab" id="tabStaff" hidden>Rezervasyon Yönetimi</button>
         <button class="tab" id="tabAdmin" hidden>Sistem Yönetimi</button>
@@ -27,6 +28,7 @@
 
   <main class="wrap">
     <button class="btn back-button" id="appBack" hidden><span aria-hidden="true">←</span> Geri</button>
+    <div id="system-announcements"></div>
     <div id="app-status" class="sub" role="status"></div>
     <div id="view"></div>
   </main>
