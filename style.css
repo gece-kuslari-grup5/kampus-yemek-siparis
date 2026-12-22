@@ -332,3 +332,78 @@ th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: le
 .announcement-item { padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .announcement-item-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .announcement-item-head .pill { margin-left: 0; }
+/* ===== US-11 (Kampüs Kart Bakiye Yükleme) ===== */
+.wallet-tab {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: #bfe8ce;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-tab:hover { background: #d9f3e3; color: var(--ok); }
+.wallet-section { margin-bottom: 32px; }
+.wallet-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 780px) {
+  .wallet-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; }
+}
+.wallet-card { display: grid; gap: 16px; }
+.wallet-balance-box {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--brand-soft);
+}
+.wallet-balance-value {
+  margin: 4px 0 0;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.15;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.wallet-sim-note { margin-top: 8px; font-size: .8rem; }
+.wallet-form { display: grid; gap: 12px; }
+.wallet-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 460px) {
+  .wallet-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.wallet-quick.is-selected { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
+.wallet-input {
+  min-height: 40px;
+  padding: 8px 10px !important;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-input.is-invalid { border-color: var(--out) !important; background: var(--out-bg); }
+.wallet-feedback {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: .86rem;
+  font-weight: 600;
+}
+.wallet-feedback.is-error { border: 1px solid #f0c2c9; background: var(--out-bg); color: var(--out); }
+.wallet-feedback.is-ok { border: 1px solid #bfe8ce; background: var(--ok-bg); color: var(--ok); }
+.wallet-history h3 { margin: 0 0 12px; }
+.wallet-tx-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.wallet-tx-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.wallet-tx-main { min-width: 0; }
+.wallet-tx-main strong { display: block; font-size: .92rem; }
+.wallet-tx-meta { margin-top: 2px; font-size: .8rem; }
+.wallet-tx-amount {
+  flex: none;
+  font-size: .95rem;
+  font-weight: 750;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-tx-amount.is-topup { color: var(--ok); }
+.wallet-tx-amount.is-spend { color: var(--out); }

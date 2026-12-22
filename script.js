@@ -5,6 +5,7 @@ import { $, view, DAYS } from "./src/ui.js";
 import { clearStaffMessage, renderStaff, renderAdmin, renderReports } from "./management.js";
 import { ANN_KEY, refreshAdminAnnouncements, renderActiveAnnouncementsBanner } from "./announcements.js";
 import { FAV_KEY, NOTIF_KEY, closeNotificationsDialog, getFavorites, getUnreadCount, isFavorite, openNotificationsDialog, refreshNotificationsDialogIfOpen, syncFavoriteNotifications, toggleFavorite } from "./notifications.js";
+import { WALLET_KEY, clearWalletMessage, formatCurrency, getBalance } from "./wallet.js";
 
 function updateNotifBadge(user = currentUser()) {
   const button = $("#tabNotifications");
@@ -20,6 +21,20 @@ function updateNotifBadge(user = currentUser()) {
   button.setAttribute("aria-label", label);
   button.setAttribute("title", label);
 }
+
+function updateWalletBadge(user = currentUser()) {
+  const button = $("#tabWallet");
+  if (!button) return;
+  const isStudent = user.role === "student";
+  button.hidden = !isStudent;
+  if (!isStudent) return;
+  const amount = formatCurrency(getBalance(user.id));
+  button.textContent = amount;
+  const label = `Kampüs kart bakiyesi: ${amount}`;
+  button.setAttribute("aria-label", label);
+  button.setAttribute("title", label);
+}
+
 
 let notifSyncQueued = false;
 function scheduleNotifSync() {
@@ -357,6 +372,7 @@ function render() {
   const annHost = $("#system-announcements");
   if (annHost) annHost.innerHTML = mode === "daily" ? renderActiveAnnouncementsBanner() : "";
   updateNotifBadge(user);
+   updateWalletBadge(user);
   if (user.role === "student") scheduleNotifSync();
   else closeNotificationsDialog();
 }
@@ -383,10 +399,21 @@ $("#tabNotifications").onclick = () => openNotificationsDialog({
     refreshNotificationsDialogIfOpen();
   }
 });
+$("#tabWallet").onclick = () => {
+  navigate("profile");
+  requestAnimationFrame(() => {
+    const input = $("#wallet-amount");
+    if (input) {
+      input.scrollIntoView({ block: "center", behavior: "smooth" });
+      input.focus({ preventScroll: true });
+    }
+  });
+};
 $("#account").onchange = event => {
   sessionStorage.setItem(SESSION_KEY, loadUsers()[Number(event.currentTarget.value)].id);
   $("#app-status").textContent = "";
   clearProfileMessage();
+  clearWalletMessage();
   clearStaffMessage();
   pageHistory.length = 0;
   navigate(rolePages[currentUser().role][0], true);
@@ -416,6 +443,12 @@ function refreshData(key) {
     refreshNotificationsDialogIfOpen();
     return;
   }
+   if (key === WALLET_KEY) {
+    updateWalletBadge();
+    if (mode === "profile") render();
+    return;
+  }
+
   if (key === ANN_KEY) {
     if (mode === "admin") {
       refreshAdminAnnouncements();

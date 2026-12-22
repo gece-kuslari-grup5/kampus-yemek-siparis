@@ -1,5 +1,6 @@
 import { SETTINGS_KEY, DEMO_USERS, DEFAULT_SETTINGS, writeLocal, settings, currentUser, hasRole, withLock, STATUSES } from "./store.js";
 import { ROTATION, CATEGORIES, COMPLEMENTARY_PRODUCTS, MAX_PORTIONS, getMenu } from "./src/menu-data.js";
+import { bindWalletSection, renderWalletSection } from "./wallet.js";
 
 const dateKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -295,13 +296,17 @@ function renderProfile(view, render) {
   };
   const active = list.filter(r => canEditReservation(r, userId));
   const history = list.filter(r => !active.includes(r));
-  view.innerHTML = `<div class="datebar"><h2>Rezervasyonlarım</h2></div>
+    view.innerHTML = `${renderWalletSection()}
+    <div class="datebar"><h2>Rezervasyonlarım</h2></div>
     <p id="profile-status" class="sub" role="status">${profileMessage}</p>
     ${active.length ? `<div class="grid">${active.map(card).join("")}</div>` : '<p class="closed">Aktif rezervasyonun yok.</p>'}
     <div class="datebar"><h2>Geçmiş Siparişlerim</h2></div>
     ${history.length ? `<div class="grid">${history.map(card).join("")}</div>` : '<p class="closed">Geçmiş siparişin yok.</p>'}`;
 
+  bindWalletSection(view);
+
   view.querySelectorAll("[data-edit]").forEach(button => button.onclick = () => {
+
     const record = list[button.dataset.edit];
     const error = openReserve(parseKey(record.date), { editing: record, onClose: render });
     if (error) view.querySelector("#profile-status").textContent = error;
