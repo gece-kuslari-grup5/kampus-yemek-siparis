@@ -407,3 +407,119 @@ th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: le
 }
 .wallet-tx-amount.is-topup { color: var(--ok); }
 .wallet-tx-amount.is-spend { color: var(--out); }
+/* ===== US-19 (Şifre Sıfırlama) ===== */
+.reset-section { margin-bottom: 32px; }
+.reset-card { display: grid; gap: 14px; max-width: 680px; }
+.reset-idle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.reset-meta { margin-top: 3px; }
+.reset-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reset-step {
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: .78rem;
+  font-weight: 650;
+}
+.reset-step.is-active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.reset-step.is-done {
+  border-color: #bfe8ce;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+.reset-form { display: grid; gap: 12px; }
+.reset-form .actions { margin-top: 4px; }
+.reset-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px !important;
+}
+.reset-input.is-invalid {
+  border-color: var(--out) !important;
+  background: var(--out-bg);
+}
+.reset-code-input {
+  max-width: 220px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: .25em;
+  font-variant-numeric: tabular-nums;
+}
+.reset-mail-preview {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid #c9dbfc;
+  border-left: 4px solid var(--brand);
+  border-radius: 10px;
+  background: var(--brand-soft);
+}
+.reset-mail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.reset-mail-head .pill { margin-left: 0; }
+.reset-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+.reset-code-display {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: .22em;
+  font-variant-numeric: tabular-nums;
+}
+.reset-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: .8rem;
+}
+.reset-feedback {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: .86rem;
+  font-weight: 600;
+}
+.reset-feedback.is-error {
+  border: 1px solid #f0c2c9;
+  background: var(--out-bg);
+  color: var(--out);
+}
+.reset-feedback.is-ok {
+  border: 1px solid #bfe8ce;
+  background: var(--ok-bg);
+  color: var(--ok);
+}
