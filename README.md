@@ -1,166 +1,111 @@
-# Kampüs Yemek Sipariş Uygulaması
+# Kampüs Yemek Sipariş Sistemi
 
-Düzce Üniversitesi Yönetim Bilişim Sistemleri (YBS) 471 - Yazılım Yönetimi dersi kapsamında, Agile/Scrum metodolojisiyle geliştirilen dönem projesidir.
+**Kararlı sürüm · [v1.0.0](https://github.com/gece-kuslari-grup5/kampus-yemek-siparis/tree/v1.0.0)**
 
-## 👥 Ekip — Grup 5 (Gece Kuşları) & Sprint 1 Rolleri
-- **Product Owner:** Tuğba Turan
-- **Scrum Master:** Nisa Çetin
-- **Geliştirici:** Lara Demiralp
-- **Geliştirici:** Ahmet Oğuz Çavdar
-- **Geliştirici:** İsmail Demirağ
+## Proje tanıtımı
 
-## 🎯 Proje Amacı ve Kapsamı
-Bu projenin temel amacı, öğrencilerin günlük yemekhane menüsünü önceden görüntüleyebilmesini, porsiyon kapasitesi dolmadan rezervasyon oluşturabilmesini, yemekhaneye geliş saatini seçebilmesini ve 'al götür / yemekhanede ye' tercihlerini yönetebilmesini sağlayan dijital bir altyapı sunmaktır.
-- *Not:* Online ödeme ve bakiye yükleme işlemleri projenin bu aşamasında kapsam dışı bırakılmıştır.
+Kampüs Yemek Sipariş Sistemi, öğrencilerin kampüs yemekhanesindeki öğünlerini önceden planlamasına ve personelin teslimatları takip etmesine yönelik bir web prototipidir. Düzce Üniversitesi Yönetim Bilişim Sistemleri (YBS) 471 – Yazılım Yönetimi dersi kapsamında Gece Kuşları (Grup 5) tarafından dört sprintte geliştirilmiştir.
 
-## 🛠️ Kullanılan Teknolojiler ve Araçlar
-- **Yönetim & Planlama:** Jira (Scrum Board, Backlog, Sprint Yönetimi)
-- **Versiyon Kontrol:** GitHub (Branch stratejisi: `main`, `develop`, `feature/*`)
-- **Arayüz Tasarımı:** Figma
-- **Prototipleme:** HTML5, CSS3, JavaScript (VS Code)
+## Projenin amacı ve kapsamı
 
+Öğrenci, yemekhaneye gitmeden önce menüyü ve kalan kapasiteyi görür. Yemeklerini seçer, uygun bir saat aralığı ayırır ve teslim yöntemini belirler. Personel aynı rezervasyon üzerinden teslimi kaydeder. Yönetici, günlük talebi ve teslim alınmayan öğünleri inceleyerek kapasite planlaması yapabilir.
 
+Uygulama localhost üzerinde çalışır. Veriler aynı tarayıcı profilinde saklanır. Kampüs kartına bakiye yükleme ve e-posta doğrulama adımları simülasyondur. Demo hesapları, farklı rollerin iş akışlarını denemek için kullanılır.
 
-## 👥 Ekip — Grup 5 (Gece Kuşları) & Sprint 2 Rolleri
-- **Product Owner:** İsmail Demirağ
-- **Scrum Master:** Ahmet Oğuz Çavdar
-- **Geliştirici:** Tuğba Turan
-- **Geliştirici:** Lara Demiralp
-- **Geliştirici:** Nisa Çetin
+## Proje özellikleri
 
-## 📁 Proje Yapısı
-- `/docs` — Sprint planlama, daily loglar ve süreç raporları
-- `/assets` (veya `/design`) — Figma tasarım çıktıları, ikonlar ve görsel varlıklar
-- `/src` — Arayüz ve prototip kod dosyaları
+Üst menüdeki **Demo hesap** listesinden bir kullanıcı seçin. Her sekmede farklı bir hesap açabilirsiniz.
 
-- ## 👥 Ekip — Grup 5 (Gece Kuşları) & Sprint 3 Rolleri
-- **Product Owner:** Ahmet Oğuz Çavdar
-- **Scrum Master:** İsmail Demirağ
-- **Geliştirici:** Lara Demiralp
-- **Geliştirici:** Nisa Çetin 
-- **Geliştirici:** Tuğba Turan
-
-## Localhost'ta çalıştırma
-
-Proje klasöründe aşağıdaki komutu çalıştır ve [Kampüs Yemek](http://localhost:8000) adresini aç.
-
-```powershell
-cd kampus-yemek-siparis
-python -m http.server 8000 --bind localhost
-```
-
-Komut yalnızca HTML, CSS ve JavaScript dosyalarını sunar. İki sekmede aynı adresi ve portu kullan. Tarayıcı, verileri adres ve port bazında saklar.
-
-## Demo hesapları
-
-Üst menüdeki **Demo hesap** listesinden hesap seç. Hesap seçimi sekmeye özeldir ve sekme yenilendiğinde korunur. Yönetici rol değişikliklerini kaydettiğinde etkin sekmelerde navigasyon güncellenir.
-
-| Hesap | Başlangıç rolü | Ekranlar |
+| Rol | Başlangıç hesapları | Kullanılabilen işlevler |
 | --- | --- | --- |
-| Ece Akın | Öğrenci | Menü, Aylık Menü, Rezervasyonlarım |
-| Deniz Yılmaz | Öğrenci | Menü, Aylık Menü, Rezervasyonlarım |
-| Mert Kaya | Yemekhane Personeli | Rezervasyon Yönetimi, İptal Edilen Rezervasyonlar |
-| Selin Demir | Sistem Yöneticisi | Sistem Yönetimi, Raporlar |
+| Öğrenci | Ece Akın, Deniz Yılmaz | Günlük ve aylık menü, kategori ve alerjen filtreleri, favoriler, stok bildirimleri ve duyurular. Rezervasyon oluşturma, düzenleme, iptal ve sipariş geçmişi. Kampüs kartı bakiyesi, işlem geçmişi ve şifre sıfırlama. |
+| Yemekhane personeli | Mert Kaya | Öğrenci adı veya rezervasyon numarasıyla arama, tarih, saat ve duruma göre filtreleme, teslim kaydı, süresi geçen siparişlerin ve iptallerin takibi. |
+| Sistem yöneticisi | Selin Demir | Kullanıcı rolleri, hizmet günleri, rezervasyon tarih aralığı, günlük ve saatlik kapasiteler, duyuru yönetimi ve haftalık raporlar. |
 
-Demo hesap seçimi yerel prototipe özgüdür. Yönetim ekranının erişilebilir kalması için en az bir kullanıcı sistem yöneticisi rolünde kalır.
+### Rezervasyon ve teslim kuralları
 
-## Sprint 3
+- Varsayılan olarak hafta içi hizmet verilir. Öğrenci bugün veya yarın için günde bir rezervasyon oluşturabilir. Tarih ve saat kontrolleri İstanbul saatine göre yapılır.
+- Öğrenci en az bir yemek seçer. Her gruptan bir ürün seçilebilir. Teslim seçenekleri **Yemekhanede Ye** ve **Al Götür** olarak sunulur.
+- Günlük toplam kapasite 500 öğündür. 11.00–17.00 arasındaki birer saatlik teslim aralıklarında kapasite 12.00–13.00 için 250, diğer aralıkların her biri için 150 kişidir. Günlük ve saatlik sınırlar ayrı ayrı uygulanır.
+- Öğrenci, teslim aralığı sona ermeden onaylı rezervasyonunu düzenleyebilir veya iptal edebilir. İptal, günlük ve saatlik kapasiteyi serbest bırakır. İptal edilen kayıt öğrencinin günlük rezervasyon sınırına sayılır.
+- Personel, teslim süresi sona erdikten sonra alınmayan öğünü **Teslim Alınmadı (No-Show)** olarak kaydedebilir. Haftalık raporda bu oran, teslim alınmayan öğünlerin teslim edilen ve alınmayan öğünler toplamına bölünmesiyle hesaplanır.
 
-| Jira | Özellik |
+**Alerjen bilgileri** örnek tariflere dayanır. Gerçek ürün içeriklerini temsil etmez. Alerjen filtresi açıkken içeriği bilinmeyen yemekler gizlenir.
+
+## Kullanılan teknolojiler
+
+| Alan | Teknoloji ve kullanım |
 | --- | --- |
-| KYS-19 / US-14 | Profilde aktif rezervasyonlar ve yeniden eskiye sıralanmış geçmiş siparişler ayrı bölümlerde gösterilir. |
-| KYS-21 / US-16 | Örnek alerjen etiketleri, çoklu hariç tutma filtresi ve filtreleri temizleme. Alerjen bilgisi eksik yemekler, alerjen filtresi açıkken gizlenir. |
-| KYS-13 / US-08 | Onay, teslim, iptal ve teslim alınmadı durumları profilde görünür. Yalnızca teslim saati sona ermemiş onaylı kayıtlar düzenlenebilir veya iptal edilebilir. |
-| KYS-20 / US-15 | Günlük ve aylık menüde kategori ve alerjen filtreleri birlikte uygulanır. Vegan ve içecek filtreleri mevcut menü gruplarıyla birlikte kullanılır. |
-| KYS-14 / US-09 | Personel tablosunda tarih, saat ve durum filtreleri, öğrenci adı veya numarayla arama, onaylı teslim ve süre dolduğunda No-Show işlemleri. |
-| KYS-15 / US-10 | Demo hesap rolleri, rezervasyon günleri ve tarih aralığı, öğrenci sınırı, günlük ve saatlik kapasiteler düzenlenebilir. |
-| KYS-22 / US-17 | Seçilen tarihin pazartesi–pazar haftasına ait durum, gün ve saat aralığı dağılımları ile en yoğun saat ve No-Show oranı. |
-| KYS-23 / US-18 | Personel iptalleri zaman damgasıyla ve en yeni kayıt önce olacak şekilde görür. Aynı sekmedeki değişiklikler özel etkinlikle, diğer sekmelerdeki değişiklikler `storage` etkinliğiyle yansır. |
+| Arayüz | HTML5, CSS ve JavaScript ES modülleri. Sayfalar ve formlar tarayıcının DOM API’leriyle oluşturulur. |
+| Yerel veri | `localStorage` ortak kayıtları, `sessionStorage` sekmede seçili hesabı saklar. `storage` olayı aynı adresteki sekmeleri günceller. |
+| Yerel çalıştırma | Python 3 standart kütüphanesindeki `http.server` uygulama dosyalarını sunar. |
+| Kalite kontrolü | Node.js 22, Git ve GitHub Actions ile kaynak dosyaları ve temel işlevler denetlenir. |
 
-Başlangıçta öğrenci başına günlük limit 1, toplam günlük kapasite 500 ve rezervasyon aralığı bugün ile yarındır. Hizmet günleri pazartesi–cuma, 11.00–17.00 arası saatlik kapasiteler sırasıyla 150, 250, 150, 150, 150 ve 150'dir. Tarih ve saat hesapları İstanbul saatine göre yapılır. Günlük toplam kapasite ve saatlik kapasite ayrı ayrı kontrol edilir. Günlük toplamda bir rezervasyon bir öğünlük porsiyon sayılır. İptal edilen kayıt saatlik ve günlük kapasiteyi serbest bırakır ve önceki kurala uygun olarak öğrencinin günlük işlem sınırına sayılır.
+## Proje yapısı
 
-## Yerel veri
-
-| Anahtar | İçerik |
-| --- | --- |
-| `localStorage.kys_reservations` | Ortak rezervasyon dizisi. Kimlik, öğrenci, yemekler, tarih, saat, teslim yöntemi, durum ve işlem zaman damgaları. |
-| `localStorage.kys_users` | Demo hesaplarının kimliği, adı ve rolü. |
-| `localStorage.kys_settings` | Öğrenci limiti, günlük kapasite, saatlik kapasiteler, hizmet günleri ve bugüne göre tarih aralığı. |
-| `sessionStorage.kys_account` | Sekmede seçili demo hesabının kimliği. |
-
-Eski rezervasyonlar okunurken mevcut formata uyarlanır ve ilk yazma işleminde aynı anahtara kaydedilir. Eski kayıtlarda saklanmamış iptal tarihleri “Kayıt yok” olarak gösterilir. Önceden teslim saati geçtiği için tamamlandı görünen kayıtlar, uygun olduklarında personel tarafından sonuçlandırılabilir. Başlangıçta rezervasyon listesi boş gelir.
-
-## Yerel test
-
-1. Aynı localhost adresini iki sekmede aç. İlkinde Ece Akın, ikincisinde Mert Kaya hesabını seç.
-2. İstanbul saatine göre açık bir günde gelecekteki bir saat aralığını seçerek rezervasyon oluştur. Profildeki onaylı kaydı ve personel tablosundaki aynı rezervasyon numarasını kontrol et. Personel ekranında ad, tarih, saat ve durum filtrelerini dene.
-3. Personel ekranında **Teslim Edildi** işlemini onayla. Öğrenci sekmesindeki kaydın **Geçmiş Siparişlerim** bölümüne geçtiğini ve yenileme sonrası durumun korunduğunu doğrula.
-4. Deniz hesabıyla bir rezervasyon oluşturup iptal et. Diğer sekmede iptal sayısını, yeni kaydın konumunu, zaman damgasını ve teslim işleminin kapalı olduğunu kontrol et.
-5. Menülerde **İçecek** kategorisini seç. Süt ve süt ürünlerini hariç tutunca Ayran'ın gizlendiğini, filtreleri temizleyince geri geldiğini doğrula. Birden fazla alerjen seçimini de dene.
-6. Selin hesabıyla günlük kapasiteyi 2, bir saat aralığının kapasitesini 1 yap. İlk rezervasyon dolu saati kapatmalı, ikinci rezervasyon günlük kapasiteyi kapatmalı. Günlük öğrenci sınırı, hizmet günleri ve tarih aralığı değişikliklerini ikinci sekmede dene.
-7. Süresi dolmuş bir rezervasyonu personel ekranında **Teslim Alınmadı** olarak işaretle. Aynı hafta bir teslim ve bir No-Show varsa, iptal ve açık kayıt sayısı ne olursa olsun oran %50 olmalı. Kayıtsız bir haftada değerler sıfır olmalı.
-8. Mobil genişlikte personel tablosunu yatay kaydır. Tarayıcının geliştirici araçlarında JavaScript hatası olup olmadığını ve yenilemeden sonra ayarların hâlâ geçerli olduğunu kontrol et.
-
-
-## Otomatik Kontroller (KYS-43)
-
-![Proje Kontrolleri](https://github.com/gece-kuslari-grup5/kampus-yemek-siparis/actions/workflows/check.yml/badge.svg)
-
-Projede harici paket kurulumu gerektirmeyen temel kontrol ve smoke test adımları tanımlıdır. Kontrol scripti (`scripts/check.mjs`) yerel olarak veya GitHub Actions (`.github/workflows/check.yml`) üzerinden çalıştırılabilir.
-
-### Nasıl çalıştırılır?
-
-Node.js kuruluysa proje klasöründe şu komutlardan birini çalıştırman yeterli:
-
-```powershell
-node scripts/check.mjs
-# veya
-npm run check
-# veya
-npm test
-```
-
-### Kontrol edilen adımlar
-
-- Git çakışma (`conflict`) işareti taraması
-- JSON doğrulama (`package.json`, `tsconfig.json`)
-- JavaScript sözdizimi kontrolü (`node --check`)
-- HTML yapı, `id` tekilliği ve yerel dosya bağlantısı kontrolü (`index.html`)
-- CSS blok dengesi kontrolü (`style.css`)
-- ES Module `import` / `export` tutarlılığı
-- Bellek içi temel smoke testler (`store.js`, `src/menu-data.js`, `announcements.js`, `notifications.js`)
-
-### İlk yeşil (pass) koşum kanıtı
-
-- **Yerel test ortamı:** Node.js `v26.15.1`
-- **GitHub Actions:** [Proje Kontrolleri #2 — Başarılı koşum (PR #24)](https://github.com/gece-kuslari-grup5/kampus-yemek-siparis/actions/runs/50606092011) (iş akışı `main`, `develop`, `feature/**` push ve `main` / `develop` PR'larında otomatik çalışır)
+Uygulamanın giriş noktası ve başlıca dosyaları aşağıda gösterilmiştir.
 
 ```text
-> node -v
-v26.15.1
-
-> node scripts/check.mjs
-Kampus Yemek - temel kontrol kosumu (23 dosya taraniyor)
-
-PASS  Git cakisma (conflict) isareti yok
-PASS  JSON dogrulama: package.json
-PASS  JSON dogrulama: tsconfig.json
-PASS  JS sozdizimi: announcements.js
-PASS  JS sozdizimi: features.js
-PASS  JS sozdizimi: management.js
-PASS  JS sozdizimi: notifications.js
-PASS  JS sozdizimi: script.js
-PASS  JS sozdizimi: scripts/check.mjs
-PASS  JS sozdizimi: src/menu-data.js
-PASS  JS sozdizimi: src/ui.js
-PASS  JS sozdizimi: store.js
-PASS  HTML yapi ve yerel baglantilar: index.html
-PASS  CSS blok dengesi: style.css
-PASS  ES Module import/export tutarliligi
-PASS  Smoke test: store.js ve src/menu-data.js
-PASS  Smoke test: announcements.js (KYS-25)
-PASS  Smoke test: notifications.js (KYS-17)
-
-Sonuc: 18 basarili, 0 basarisiz.
+kampus-yemek-siparis/
+├── index.html                Sayfa iskeleti ve ana menü
+├── style.css                 Arayüz ve mobil ekran stilleri
+├── script.js                 Gezinme, günlük ve aylık menü, filtreler
+├── features.js               Rezervasyon, kapasite ve profil
+├── management.js             Personel, yönetici ve rapor ekranları
+├── store.js                  Demo hesaplar, ayarlar ve yerel veri işlemleri
+├── notifications.js          Favoriler ve menü bildirimleri
+├── announcements.js          Duyuruların yönetimi ve gösterimi
+├── wallet.js                 Kampüs kartı ve işlem geçmişi
+├── password-reset.js         Şifre sıfırlama simülasyonu
+├── src/
+│   ├── menu-data.js          Menü döngüsü, kategoriler ve alerjenler
+│   └── ui.js                 Ortak arayüz seçicileri ve gün adları
+├── public/favicon.svg        Uygulama simgesi
+├── scripts/check.mjs         Otomatik kontroller
+├── .github/workflows/check.yml  GitHub Actions iş akışı
+├── .mise.toml                Geliştirme araçlarının sürümleri
+├── package.json              Paketler ve çalıştırma komutları
+└── pnpm-lock.yaml            Kilitlenmiş paket sürümleri
 ```
 
+## Scrum ve sprint yönetimi
+
+Ekip, işleri Jira üzerinde takip etmiş, kaynak kodu GitHub dalları ve pull request’ler üzerinden birleştirmiştir.
+
+| Sprint | Product Owner | Scrum Master | Developer |
+| --- | --- | --- | --- |
+| 1 | Tuğba Turan | Nisa Çetin | Lara Demiralp, Ahmet Oğuz Çavdar, İsmail Demirağ |
+| 2 | İsmail Demirağ | Ahmet Oğuz Çavdar | Tuğba Turan, Lara Demiralp, Nisa Çetin |
+| 3 | Ahmet Oğuz Çavdar | İsmail Demirağ | Lara Demiralp, Nisa Çetin, Tuğba Turan |
+| 4 | Nisa Çetin | Lara Demiralp | Ahmet Oğuz Çavdar, Tuğba Turan, İsmail Demirağ |
+
+| Sprint | Tamamlanan çalışmalar |
+| --- | --- |
+| 1 | Günlük menü verileri ve ilk menü ekranı hazırlandı. Porsiyon ve stok takibi eklendi. |
+| 2 | Günlük ve aylık menü, mobil uyumlu gezinme, profil ve rezervasyon akışı geliştirildi. Saat aralığı, kapasite ve teslim yöntemi seçimleri eklendi. |
+| 3 | Sipariş geçmişi, kategori ve alerjen filtreleri, durum takibi, personel işlemleri, rol ve kapasite yönetimi, haftalık raporlar ve anlık iptal takibi tamamlandı. |
+| 4 | Favori bildirimleri, duyurular, kampüs kartı ve şifre sıfırlama simülasyonları eklendi. Otomatik kontroller GitHub Actions’a bağlandı. |
+
+## Proje kurulumu
+
+Git, Python 3 ve ES modüllerini destekleyen güncel bir tarayıcı yeterlidir. Aşağıdaki komutlar kararlı sürümü indirir ve yalnızca yerel bilgisayarda çalıştırır.
+
+```powershell
+git clone --branch v1.0.0 https://github.com/gece-kuslari-grup5/kampus-yemek-siparis.git
+cd kampus-yemek-siparis
+python -m http.server 8013 --bind localhost
+```
+
+Tarayıcıda [Kampüs Yemek’i açın](http://localhost:8013/). Sunucuyu durdurmak için terminalde **Ctrl+C** tuşlarına basın. Portu komuttaki `8013` değeri belirler. Aynı kayıtları görmek için sekmelerde aynı adresi ve portu kullanın.
+
+### Bağımlılıklar ve testler
+
+Statik uygulama ve temel kontroller paket kurulumu gerektirmez. Depodaki ek geliştirme araçları için Node.js 22 ve pnpm 10.34.3 ile proje kökünde `pnpm install --frozen-lockfile` çalıştırılabilir.
+
+Otomatik kontrolleri Node.js 22 ile ikinci bir terminalde, proje kökünden başlatın.
+
+```powershell
+npm run check
+```
+
+`npm test` ve `node scripts/check.mjs` aynı kontrolleri çalıştırır. Teslim akışını denemek için bir sekmede öğrenci olarak rezervasyon oluşturun. İkinci sekmede Mert Kaya hesabıyla aynı numarayı bulup **Teslim Edildi** işlemini onaylayın. Öğrencinin **Geçmiş Siparişlerim** bölümünde güncel durumu kontrol edin.
