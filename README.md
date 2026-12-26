@@ -100,3 +100,67 @@ Eski rezervasyonlar okunurken mevcut formata uyarlanır ve ilk yazma işleminde 
 6. Selin hesabıyla günlük kapasiteyi 2, bir saat aralığının kapasitesini 1 yap. İlk rezervasyon dolu saati kapatmalı, ikinci rezervasyon günlük kapasiteyi kapatmalı. Günlük öğrenci sınırı, hizmet günleri ve tarih aralığı değişikliklerini ikinci sekmede dene.
 7. Süresi dolmuş bir rezervasyonu personel ekranında **Teslim Alınmadı** olarak işaretle. Aynı hafta bir teslim ve bir No-Show varsa, iptal ve açık kayıt sayısı ne olursa olsun oran %50 olmalı. Kayıtsız bir haftada değerler sıfır olmalı.
 8. Mobil genişlikte personel tablosunu yatay kaydır. Tarayıcının geliştirici araçlarında JavaScript hatası olup olmadığını ve yenilemeden sonra ayarların hâlâ geçerli olduğunu kontrol et.
+
+
+## Otomatik Kontroller (KYS-43)
+
+![Proje Kontrolleri](https://github.com/gece-kuslari-grup5/kampus-yemek-siparis/actions/workflows/check.yml/badge.svg)
+
+Projede harici paket kurulumu gerektirmeyen temel kontrol ve smoke test adımları tanımlıdır. Kontrol scripti (`scripts/check.mjs`) yerel olarak veya GitHub Actions (`.github/workflows/check.yml`) üzerinden çalıştırılabilir.
+
+### Nasıl çalıştırılır?
+
+Node.js kuruluysa proje klasöründe şu komutlardan birini çalıştırman yeterli:
+
+```powershell
+node scripts/check.mjs
+# veya
+npm run check
+# veya
+npm test
+```
+
+### Kontrol edilen adımlar
+
+- Git çakışma (`conflict`) işareti taraması
+- JSON doğrulama (`package.json`, `tsconfig.json`)
+- JavaScript sözdizimi kontrolü (`node --check`)
+- HTML yapı, `id` tekilliği ve yerel dosya bağlantısı kontrolü (`index.html`)
+- CSS blok dengesi kontrolü (`style.css`)
+- ES Module `import` / `export` tutarlılığı
+- Bellek içi temel smoke testler (`store.js`, `src/menu-data.js`, `announcements.js`, `notifications.js`)
+
+### İlk yeşil (pass) koşum kanıtı
+
+- **Yerel test ortamı:** Node.js `v26.15.1`
+- **GitHub Actions:** [Proje Kontrolleri #2 — Başarılı koşum (PR #24)](https://github.com/gece-kuslari-grup5/kampus-yemek-siparis/actions/runs/50606092011) (iş akışı `main`, `develop`, `feature/**` push ve `main` / `develop` PR'larında otomatik çalışır)
+
+```text
+> node -v
+v26.15.1
+
+> node scripts/check.mjs
+Kampus Yemek - temel kontrol kosumu (23 dosya taraniyor)
+
+PASS  Git cakisma (conflict) isareti yok
+PASS  JSON dogrulama: package.json
+PASS  JSON dogrulama: tsconfig.json
+PASS  JS sozdizimi: announcements.js
+PASS  JS sozdizimi: features.js
+PASS  JS sozdizimi: management.js
+PASS  JS sozdizimi: notifications.js
+PASS  JS sozdizimi: script.js
+PASS  JS sozdizimi: scripts/check.mjs
+PASS  JS sozdizimi: src/menu-data.js
+PASS  JS sozdizimi: src/ui.js
+PASS  JS sozdizimi: store.js
+PASS  HTML yapi ve yerel baglantilar: index.html
+PASS  CSS blok dengesi: style.css
+PASS  ES Module import/export tutarliligi
+PASS  Smoke test: store.js ve src/menu-data.js
+PASS  Smoke test: announcements.js (KYS-25)
+PASS  Smoke test: notifications.js (KYS-17)
+
+Sonuc: 18 basarili, 0 basarisiz.
+```
+
